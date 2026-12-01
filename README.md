@@ -62,8 +62,9 @@ Restart Noctalia afterwards.
 
 ## Usage
 
-- **Bar**: CPU temperature. Click opens the panel. Right-click forces a
-  refresh.
+- **Bar**: temperature. Click opens the panel. Right-click forces a refresh.
+  The **Bar reading** widget setting chooses **CPU**, **USB-C PD**,
+  **Hottest** (default), or **Both (CPU/PD)**.
 - **Auto**: the board's own fan curve (the daemon hands control back to the EC).
 - **Smart**: the software curve from g1ec (CPU + PD temperature, immediate
   ramp-up, 5 %/2 s ramp-down).
@@ -83,6 +84,9 @@ The plugin exposes two global settings in Noctalia:
 - **Refresh interval** — 1–10 seconds (default 2).
 - **Helper path** — optional absolute path to `g1ec-bar`; leave empty for
   `~/.local/bin/g1ec-bar`.
+
+The bar widget also has its own **Bar reading** setting: CPU, USB-C PD,
+Hottest (default), or Both (CPU/PD).
 
 ## Troubleshooting
 

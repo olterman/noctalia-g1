@@ -7,6 +7,14 @@ local function number(value)
   return tonumber(value) or 0
 end
 
+local function displayMode()
+  local mode = noctalia.getConfig("display_mode")
+  if mode == "cpu" or mode == "pd" or mode == "max" or mode == "both" then
+    return mode
+  end
+  return "max"
+end
+
 local function queueRefresh()
   local seq = (tonumber(noctalia.state.get("g1_seq")) or 0) + 1
   noctalia.state.set("g1_seq", seq)
@@ -16,19 +24,37 @@ end
 local function render()
   local available = state.ok == true
   local cpu = available and tonumber(state.cpu_temp) or nil
+  local pd = available and tonumber(state.pd_temp) or nil
+  local control = math.max(cpu or 0, pd or 0)
   local color = "on_surface"
-  if cpu ~= nil then
-    if cpu >= 90 then
-      color = "error"
-    elseif cpu >= 75 then
-      color = "tertiary"
+  if control >= 90 then
+    color = "error"
+  elseif control >= 75 then
+    color = "tertiary"
+  end
+
+  local mode = displayMode()
+  local text = "--"
+  if mode == "both" then
+    if cpu ~= nil and pd ~= nil then
+      text = string.format("%d/%d°", math.floor(cpu), math.floor(pd))
+    elseif cpu ~= nil then
+      text = string.format("%d/--°", math.floor(cpu))
+    elseif pd ~= nil then
+      text = string.format("--/%d°", math.floor(pd))
     end
+  elseif mode == "pd" then
+    text = pd ~= nil and (tostring(math.floor(pd)) .. "°") or "--"
+  elseif mode == "cpu" then
+    text = cpu ~= nil and (tostring(math.floor(cpu)) .. "°") or "--"
+  else
+    text = (cpu ~= nil or pd ~= nil) and (tostring(math.floor(control)) .. "°") or "--"
   end
 
   local children = {
     ui.glyph({ name = "temperature", size = 16, color = color }),
     ui.label({
-      text = cpu ~= nil and (tostring(math.floor(cpu)) .. "°") or "--",
+      text = text,
       fontWeight = "bold",
       color = color,
     }),
@@ -39,7 +65,7 @@ local function render()
 
   if available then
     barWidget.setTooltip(string.format(
-      "G1 · CPU %d°C · PD %d°C · intake %d RPM · radiator %d RPM",
+      "G1 · CPU %d°C · USB-C PD %d°C · intake %d RPM · radiator %d RPM",
       number(state.cpu_temp), number(state.pd_temp),
       number(state.fan1_rpm), number(state.fan2_rpm)))
   else
@@ -64,6 +90,10 @@ end
 
 function onRightClick()
   queueRefresh()
+end
+
+function onConfigChanged()
+  render()
 end
 
 render()

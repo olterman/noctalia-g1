@@ -7,6 +7,14 @@
     "helper-path": {
       "label": "Helper path",
       "description": "Path to g1ec-bar. Leave empty to use ~/.local/bin/g1ec-bar."
+    },
+    "display-mode": {
+      "label": "Bar reading",
+      "description": "Which temperature to show on the bar.",
+      "cpu": "CPU",
+      "pd": "USB-C PD",
+      "max": "Hottest",
+      "both": "Both (CPU/PD)"
     }
   }
 }

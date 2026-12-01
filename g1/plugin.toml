@@ -29,6 +29,19 @@ default         = ""
 id    = "bar"
 entry = "widget.luau"
 
+  [[widget.setting]]
+  key             = "display_mode"
+  type            = "select"
+  label_key       = "settings.display-mode.label"
+  description_key = "settings.display-mode.description"
+  default         = "max"
+  options = [
+    { value = "cpu",  label_key = "settings.display-mode.cpu" },
+    { value = "pd",   label_key = "settings.display-mode.pd" },
+    { value = "max",  label_key = "settings.display-mode.max" },
+    { value = "both", label_key = "settings.display-mode.both" }
+  ]
+
 [[panel]]
 id              = "panel"
 entry           = "panel.luau"
