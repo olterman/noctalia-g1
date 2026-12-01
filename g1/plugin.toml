@@ -1,0 +1,43 @@
+id          = "olterman/g1"
+name        = "G1 Fan Control"
+version     = "0.1.0"
+plugin_api  = 43
+author      = "olterman"
+license     = "MIT"
+icon        = "temperature"
+description = "Fan, RGB backlight and temperature control for the TECNO MEGA MINI GAMING G1, via the g1ecd D-Bus service."
+tags        = ["bar", "panel", "service", "system", "hardware", "fan", "rgb", "temperature"]
+dependencies = ["python3", "g1ec-bar"]
+
+[[setting]]
+key             = "refresh_interval"
+type            = "int"
+label_key       = "settings.refresh-interval.label"
+description_key = "settings.refresh-interval.description"
+default         = 2
+min             = 1
+max             = 10
+
+[[setting]]
+key             = "helper_path"
+type            = "string"
+label_key       = "settings.helper-path.label"
+description_key = "settings.helper-path.description"
+default         = ""
+
+[[widget]]
+id    = "bar"
+entry = "widget.luau"
+
+[[panel]]
+id              = "panel"
+entry           = "panel.luau"
+width           = 380
+height          = 500
+placement       = "attached"
+position        = "auto"
+open_near_click = true
+
+[[service]]
+id    = "service"
+entry = "service.luau"

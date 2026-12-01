@@ -1,0 +1,12 @@
+{
+  "settings": {
+    "refresh-interval": {
+      "label": "Refresh interval",
+      "description": "Seconds between temperature and fan updates."
+    },
+    "helper-path": {
+      "label": "Helper path",
+      "description": "Path to g1ec-bar. Leave empty to use ~/.local/bin/g1ec-bar."
+    }
+  }
+}

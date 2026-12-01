@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+"""g1ec-bar - small D-Bus client used by the Noctalia G1 plugin.
+
+Talks to the g1ecd system service (from https://github.com/olterman/g1ec).
+Runs as the user; g1ecd does the privileged hwmon writes.
+"""
+
+import json
+import os
+import sys
+
+import gi
+
+gi.require_version("Gio", "2.0")
+from gi.repository import Gio, GLib
+
+BUS_NAME = "io.github.olterman.g1ec"
+OBJECT_PATH = "/io/github/olterman/g1ec"
+INTERFACE = "io.github.olterman.g1ec"
+BUS_TYPE = (Gio.BusType.SESSION if os.environ.get("G1EC_BUS") == "session"
+            else Gio.BusType.SYSTEM)
+
+
+def call(method, params=None, reply=None):
+    connection = Gio.bus_get_sync(BUS_TYPE, None)
+    return connection.call_sync(
+        BUS_NAME, OBJECT_PATH, INTERFACE, method, params,
+        GLib.VariantType.new(reply) if reply else None,
+        Gio.DBusCallFlags.NONE, 2500, None)
+
+
+def get_state():
+    raw = call("GetState", None, "(a{sv})").unpack()[0]
+    return {key: (value.unpack() if isinstance(value, GLib.Variant) else value)
+            for key, value in raw.items()}
+
+
+def usage():
+    print("usage: g1ec-bar state|text|set-mode auto|smart|boost|"
+          "set-fan 1|2 0-100|auto|set-rgb on|off|toggle", file=sys.stderr)
+
+
+def main():
+    args = sys.argv[1:]
+    if not args or args[0] in ("-h", "--help"):
+        usage()
+        return 0
+
+    command = args[0]
+    try:
+        if command == "state":
+            state = get_state()
+            state["ok"] = True
+            print(json.dumps(state))
+            return 0
+
+        if command == "text":
+            state = get_state()
+            print(f"{state.get('cpu_temp', '--')}°")
+            return 0
+
+        if command == "set-mode":
+            mode = args[1]
+            if mode not in ("auto", "smart", "boost"):
+                raise ValueError("mode must be auto, smart or boost")
+            call("SetMode", GLib.Variant("(s)", (mode,)))
+
+        elif command == "set-fan":
+            fan = int(args[1])
+            if fan not in (1, 2):
+                raise ValueError("fan must be 1 or 2")
+            if args[2] == "auto":
+                call("SetFanAuto", GLib.Variant("(u)", (fan,)))
+            else:
+                duty = int(args[2])
+                if not 0 <= duty <= 100:
+                    raise ValueError("duty must be 0-100 or auto")
+                call("SetFanDuty", GLib.Variant("(uu)", (fan, duty)))
+
+        elif command == "set-rgb":
+            target = args[1]
+            if target == "toggle":
+                target = "off" if get_state().get("rgb") else "on"
+            if target not in ("on", "off"):
+                raise ValueError("rgb must be on, off or toggle")
+            call("SetRgb", GLib.Variant("(b)", (target == "on",)))
+
+        else:
+            usage()
+            return 2
+
+        print("ok")
+        return 0
+
+    except (GLib.Error, IndexError, ValueError) as exc:
+        message = getattr(exc, "message", str(exc))
+        if command == "state":
+            print(json.dumps({"ok": False, "error": message}))
+        else:
+            print(f"g1ec-bar: {message}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
