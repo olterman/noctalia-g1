@@ -17,8 +17,8 @@
       "both": "Both (CPU/PD)"
     },
     "show-fan-speeds": {
-      "label": "Show fan speeds",
-      "description": "Show intake/radiator RPM on the bar. In Smart mode both fans share one curve, so a single value is shown."
+      "label": "Show fan duty",
+      "description": "Show intake/radiator fan duty on the bar. Auto shows 'auto' because the board owns the duty; Smart/Boost show one value when both fans follow the same curve. The tooltip keeps exact RPM."
     }
   }
 }

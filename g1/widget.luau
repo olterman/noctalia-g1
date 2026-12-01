@@ -15,11 +15,19 @@ local function displayMode()
   return "max"
 end
 
-local function formatRpm(rpm)
-  if rpm >= 1000 then
-    return string.format("%.1fk", rpm / 1000)
+local function fanPercent(fan)
+  local manual = fan == 1 and state.fan1_manual == true
+    or fan == 2 and state.fan2_manual == true
+  if not manual then
+    if state.mode == "auto" then
+      return "auto"
+    end
+    if state.mode == "boost" then
+      return "100%"
+    end
   end
-  return tostring(rpm)
+  local duty = fan == 1 and number(state.fan1_duty) or number(state.fan2_duty)
+  return tostring(math.floor(duty)) .. "%"
 end
 
 local function queueRefresh()
@@ -68,14 +76,10 @@ local function render()
   }
 
   if noctalia.getConfig("show_fan_speeds") == true and available then
-    local fan1 = number(state.fan1_rpm)
-    local fan2 = number(state.fan2_rpm)
-    local smartCurve = state.mode == "smart"
-      and state.fan1_manual ~= true
-      and state.fan2_manual ~= true
-    local fanText = smartCurve
-      and formatRpm(fan1)
-      or (formatRpm(fan1) .. "/" .. formatRpm(fan2))
+    local bothOnMode = state.fan1_manual ~= true and state.fan2_manual ~= true
+    local fanText = bothOnMode
+      and fanPercent(1)
+      or (fanPercent(1) .. "/" .. fanPercent(2))
 
     table.insert(children, ui.glyph({
       name = "propeller",
@@ -93,9 +97,10 @@ local function render()
   barWidget.render(container({ gap = 4, align = "center" }, children))
 
   if available then
+    local duty = fanPercent(1) .. "/" .. fanPercent(2)
     barWidget.setTooltip(string.format(
-      "G1 · CPU %d°C · USB-C PD %d°C · intake %d RPM · radiator %d RPM",
-      number(state.cpu_temp), number(state.pd_temp),
+      "G1 · CPU %d°C · USB-C PD %d°C · fans %s · %d/%d RPM",
+      number(state.cpu_temp), number(state.pd_temp), duty,
       number(state.fan1_rpm), number(state.fan2_rpm)))
   else
     barWidget.setTooltip("G1: g1ecd is not running")
