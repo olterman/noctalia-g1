@@ -64,7 +64,9 @@ Restart Noctalia afterwards.
 
 - **Bar**: temperature. Click opens the panel. Right-click forces a refresh.
   The **Bar reading** widget setting chooses **CPU**, **USB-C PD**,
-  **Hottest** (default), or **Both (CPU/PD)**.
+  **Hottest** (default), or **Both (CPU/PD)**. The **Show fan speeds**
+  widget setting adds intake/radiator RPM; in Smart mode both fans share one
+  curve, so one RPM value is shown and the tooltip still lists both.
 - **Auto**: the board's own fan curve (the daemon hands control back to the EC).
 - **Smart**: the software curve from g1ec (CPU + PD temperature, immediate
   ramp-up, 5 %/2 s ramp-down).
@@ -85,8 +87,12 @@ The plugin exposes two global settings in Noctalia:
 - **Helper path** — optional absolute path to `g1ec-bar`; leave empty for
   `~/.local/bin/g1ec-bar`.
 
-The bar widget also has its own **Bar reading** setting: CPU, USB-C PD,
-Hottest (default), or Both (CPU/PD).
+The bar widget also has its own settings:
+
+- **Bar reading** — CPU, USB-C PD, Hottest (default), or Both (CPU/PD).
+- **Show fan speeds** — add intake/radiator RPM to the bar (off by default).
+  In Smart mode both fans follow the same curve, so one RPM is shown; the
+  tooltip always contains both exact values.
 
 ## Troubleshooting
 

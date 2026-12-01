@@ -15,6 +15,13 @@ local function displayMode()
   return "max"
 end
 
+local function formatRpm(rpm)
+  if rpm >= 1000 then
+    return string.format("%.1fk", rpm / 1000)
+  end
+  return tostring(rpm)
+end
+
 local function queueRefresh()
   local seq = (tonumber(noctalia.state.get("g1_seq")) or 0) + 1
   noctalia.state.set("g1_seq", seq)
@@ -59,6 +66,28 @@ local function render()
       color = color,
     }),
   }
+
+  if noctalia.getConfig("show_fan_speeds") == true and available then
+    local fan1 = number(state.fan1_rpm)
+    local fan2 = number(state.fan2_rpm)
+    local smartCurve = state.mode == "smart"
+      and state.fan1_manual ~= true
+      and state.fan2_manual ~= true
+    local fanText = smartCurve
+      and formatRpm(fan1)
+      or (formatRpm(fan1) .. "/" .. formatRpm(fan2))
+
+    table.insert(children, ui.glyph({
+      name = "propeller",
+      size = 14,
+      color = "on_surface_variant",
+    }))
+    table.insert(children, ui.label({
+      text = fanText,
+      fontSize = 11,
+      color = "on_surface_variant",
+    }))
+  end
 
   local container = barWidget.isVertical() and ui.column or ui.row
   barWidget.render(container({ gap = 4, align = "center" }, children))

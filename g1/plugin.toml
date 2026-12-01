@@ -42,6 +42,13 @@ entry = "widget.luau"
     { value = "both", label_key = "settings.display-mode.both" }
   ]
 
+  [[widget.setting]]
+  key             = "show_fan_speeds"
+  type            = "bool"
+  label_key       = "settings.show-fan-speeds.label"
+  description_key = "settings.show-fan-speeds.description"
+  default         = false
+
 [[panel]]
 id              = "panel"
 entry           = "panel.luau"
