@@ -45,10 +45,16 @@ end
 
 local function setManual(fan, enabled)
   local duty = fan == 1 and number(state.fan1_duty, 50) or number(state.fan2_duty, 50)
+  if duty < 1 then
+    duty = 50
+  end
+  duty = math.max(1, math.min(100, math.floor(duty)))
   if fan == 1 then
     state.fan1_manual = enabled
+    state.fan1_duty = duty
   else
     state.fan2_manual = enabled
+    state.fan2_duty = duty
   end
   if enabled then
     queue({ action = "fan", fan = fan, duty = duty })

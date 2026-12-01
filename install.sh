@@ -13,10 +13,10 @@ if ! command -v noctalia >/dev/null 2>&1; then
 fi
 
 if ! noctalia msg plugins source list 2>/dev/null | awk '{print $1}' | grep -qx 'g1-local'; then
-  noctalia msg plugins source add g1-local "$repo" .
+  noctalia msg plugins source add g1-local path "$repo"
 fi
 
-noctalia msg plugins source update g1-local || true
+noctalia msg plugins update g1-local || true
 noctalia msg plugins enable olterman/g1 || true
 noctalia msg config-reload >/dev/null 2>&1 || true
 
